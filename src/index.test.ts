@@ -5,6 +5,7 @@ import { afterEach, expect, it } from 'vitest'
 import { startCore } from '@kothar/core/main'
 import type { Adapter, SessionOptions } from '@kothar/core/shared'
 import { sandboxingMachine } from '@kothar/core/test-machine'
+import { until } from '@kothar/core/test-wait'
 import home from './index.ts'
 
 const cleanups: (() => void | Promise<void>)[] = []
@@ -120,17 +121,21 @@ it('runs Home in the scratch folder with its instructions, and makes top-level s
   ])
 })
 
-it('is always on: a saved switch from when Home could be turned off is dropped, and it can\'t be turned off', async () => {
-  const { core, garage, handle } = await start({ extensions: { home: { enabled: false } } })
-  expect(core.chats().map((c) => c.id)).toEqual([homeChat.id])
-  expect(JSON.parse(readFileSync(join(garage, 'settings.json'), 'utf8')).extensions?.home?.enabled).toBeUndefined()
-  const info = core.extensions().find((e) => e.id === home.id)!
-  expect(info).toMatchObject({ enabled: true, alwaysOn: true, ownsChat: true })
-  expect(() => handle({ type: 'extension.setEnabled', extensionId: home.id, enabled: false })).toThrow(
-    "Home is part of Kothar and can't be turned off",
-  )
+it('turns off and back on like any community extension: off, Home’s chat is hidden and its history kept', async () => {
+  const { core, garage, handle, send } = await start()
+  send(homeChat.id, 'Remember the milk')
+  handle({ type: 'chat.interrupt', chatId: homeChat.id })
+  await until(() => core.chats().find((c) => c.id === homeChat.id)?.status === 'idle')
+  const log = join(garage, 'chats', homeChat.id, 'log.jsonl')
+  expect(readFileSync(log, 'utf8')).toContain('Remember the milk')
+  expect(core.extensions().find((e) => e.id === home.id)).toMatchObject({ enabled: true, ownsChat: true })
+  expect(core.extensions().find((e) => e.id === home.id)?.alwaysOn).toBeUndefined()
+  handle({ type: 'extension.setEnabled', extensionId: home.id, enabled: false })
+  expect(core.chats().map((c) => c.id)).not.toContain(homeChat.id)
+  expect(readFileSync(log, 'utf8')).toContain('Remember the milk')
   handle({ type: 'extension.setEnabled', extensionId: home.id, enabled: true })
   expect(core.chats().map((c) => c.id)).toEqual([homeChat.id])
+  expect(readFileSync(log, 'utf8')).toContain('Remember the milk')
 })
 
 it('keeps Home\'s role editable, and sends the edit', async () => {

@@ -1,0 +1,9 @@
+{
+  "id": "home",
+  "name": "Home",
+  "version": "1.0.0",
+  "author": "Kothar",
+  "description": "The main chat beside your spaces: your assistant for general questions and personal tasks. It can list, read and message every space, and make new ones.",
+  "api": 1,
+  "uses": ["chats","files","instructions","sendMessages","tools"]
+}
