@@ -4,16 +4,10 @@ The Home extension for [Kothar](https://github.com/billwang7599/kothar), a deskt
 
 The main chat beside your spaces: your assistant for general questions and personal tasks. It can list, read and message every space, and make new ones.
 
-## Installing it
+## This repo is no longer used
 
-In Kothar, open Settings → Extensions, turn on Community extensions, and install Home from the Marketplace.
-It's a community extension: it uses only Kothar's public
-[extension API](https://github.com/billwang7599/kothar/blob/main/packages/extension-api/index.ts), the same one
-anyone's extension uses. `manifest.json` lists everything it does through that API (`uses`), and Kothar shows that
-list before you turn it on.
-
-Home used to come with Kothar. An install from then is offered it once, with an Install button, and
-everything it saved (its settings and its files in Kothar's folder) is picked up again as it was.
+Home is part of Kothar itself and always on, so there's nothing to install.
+Its code lives in [Kothar's own repo](https://github.com/billwang7599/kothar/tree/main/extensions/home) now. This is the older version that was installed from the Marketplace.
 
 ## Working on it
 
